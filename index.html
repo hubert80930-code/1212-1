@@ -7,20 +7,18 @@
 <title>21點 Blackjack 遊戲</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    font-family: "Microsoft JhengHei", Arial, sans-serif;
+    font-family: "Microsoft JhengHei", Arial;
     background: #102b25;
     color: white;
 }
 
 header {
     text-align: center;
-    padding: 28px 15px;
+    padding: 28px;
     background: #081d18;
     border-bottom: 3px solid #d4af37;
 }
@@ -28,7 +26,6 @@ header {
 header h1 {
     color: #f5d76e;
     font-size: 36px;
-    margin: 0;
 }
 
 nav {
@@ -44,12 +41,6 @@ nav a {
     color: white;
     text-decoration: none;
     padding: 10px 18px;
-    border-radius: 20px;
-}
-
-nav a:hover {
-    background: #c59b32;
-    color: #102b25;
 }
 
 section {
@@ -68,9 +59,28 @@ h2 {
     background: radial-gradient(circle, #267b50, #06452e);
     border: 6px solid #c59b32;
     border-radius: 30px;
-    padding: 30px 15px;
+    padding: 25px 15px;
     text-align: center;
-    box-shadow: 0 10px 30px #0008;
+}
+
+.bankroll {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.bank-card {
+    background: #193e33;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.bank-card strong {
+    display: block;
+    color: #ffe58a;
+    font-size: 25px;
+    margin-top: 8px;
 }
 
 .hand {
@@ -95,24 +105,19 @@ h2 {
     padding: 8px;
     font-size: 23px;
     font-weight: bold;
-    box-shadow: 2px 4px 8px #0006;
 }
 
-.card.red {
-    color: #d71920;
-}
+.card.red { color: red; }
 
 .card.back {
     background: repeating-linear-gradient(
-        45deg, #173a91, #173a91 5px,
-        #fff 5px, #fff 8px
+        45deg,#173a91,#173a91 5px,
+        white 5px,white 8px
     );
     border: 4px solid white;
 }
 
-.card small {
-    font-size: 13px;
-}
+.card small { font-size: 13px; }
 
 .score {
     font-size: 20px;
@@ -122,37 +127,68 @@ h2 {
 
 .status {
     min-height: 35px;
-    font-size: 21px;
+    font-size: 20px;
     color: #fff2a5;
     font-weight: bold;
     margin: 20px;
 }
 
 button {
-    padding: 13px 25px;
+    padding: 12px 22px;
     border: none;
     border-radius: 25px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
     cursor: pointer;
     margin: 6px;
     background: #f4ce55;
     color: #193329;
-    transition: .2s;
 }
 
 button:hover {
-    transform: translateY(-2px);
     background: #fff0a5;
 }
 
 button:disabled {
     opacity: .4;
     cursor: not-allowed;
-    transform: none;
 }
 
-.info {
+.chip-area {
+    margin: 20px auto;
+    padding: 15px;
+    background: #06452e;
+    border-radius: 16px;
+    max-width: 700px;
+}
+
+.chip-options {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.chip {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 5px dashed white;
+    color: white;
+    font-size: 18px;
+    padding: 0;
+    background: #c0392b;
+}
+
+.chip[data-value="10"] { background: #2874a6; }
+.chip[data-value="15"] { background: #8e44ad; }
+.chip[data-value="20"] { background: #252525; }
+
+.chip.selected {
+    outline: 4px solid #ffe58a;
+}
+
+.info,.history {
     background: #193e33;
     border-radius: 15px;
     padding: 22px;
@@ -161,16 +197,12 @@ button:disabled {
 }
 
 .history {
-    background: #18372e;
-    padding: 20px;
     border-left: 5px solid #d4af37;
-    line-height: 2;
-    border-radius: 8px;
 }
 
 .rule-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
     gap: 15px;
 }
 
@@ -188,18 +220,9 @@ footer {
 }
 
 @media(max-width:600px) {
-    header h1 {
-        font-size: 27px;
-    }
-
-    section {
-        padding: 15px;
-    }
-
-    .card {
-        width: 62px;
-        height: 90px;
-    }
+    header h1 { font-size: 27px; }
+    section { padding: 15px; }
+    .card { width: 62px; height: 90px; }
 }
 </style>
 </head>
@@ -217,171 +240,262 @@ footer {
     <a href="#history">背景歷史</a>
 </nav>
 
-<!-- 遊戲區域 -->
 <section id="game">
-    <h2>🎮 21點遊戲區</h2>
+<h2>🎮 21點遊戲區</h2>
 
-    <div class="game">
-
-        <h3>莊家 Dealer</h3>
-        <div class="hand" id="dealerCards"></div>
-        <div class="score" id="dealerScore">點數：?</div>
-
-        <div class="status" id="status">
-            歡迎來到21點！請開始遊戲。
-        </div>
-
-        <hr style="border-color:#ffffff55">
-
-        <h3>玩家 Player</h3>
-        <div class="hand" id="playerCards"></div>
-        <div class="score" id="playerScore">點數：0</div>
-
-        <div style="margin-top:25px">
-            <button onclick="startGame()" id="startBtn">
-                開始新遊戲
-            </button>
-
-            <button onclick="hit()" id="hitBtn" disabled>
-                補牌 Hit
-            </button>
-
-            <button onclick="stand()" id="standBtn" disabled>
-                停牌 Stand
-            </button>
-        </div>
-
-        <p id="result"></p>
-
+<div class="bankroll">
+    <div class="bank-card">
+        玩家目前資產
+        <strong id="balance">100</strong>
+        <span>枚籌碼</span>
     </div>
+
+    <div class="bank-card">
+        本局下注
+        <strong id="currentBet">0</strong>
+        <span>枚籌碼</span>
+    </div>
+
+    <div class="bank-card">
+        累計勝場
+        <strong id="wins">0</strong>
+        <span>場</span>
+    </div>
+
+    <div class="bank-card">
+        累計敗場
+        <strong id="losses">0</strong>
+        <span>場</span>
+    </div>
+</div>
+
+<div class="game">
+
+    <div class="chip-area">
+        <h3>🎟️ 選擇下注籌碼</h3>
+        <p>每局最低下注5枚，可選擇5、10、15或20枚。</p>
+
+        <div class="chip-options">
+            <button class="chip selected" data-value="5"
+                onclick="selectBet(5)">5</button>
+
+            <button class="chip" data-value="10"
+                onclick="selectBet(10)">10</button>
+
+            <button class="chip" data-value="15"
+                onclick="selectBet(15)">15</button>
+
+            <button class="chip" data-value="20"
+                onclick="selectBet(20)">20</button>
+        </div>
+
+        <p>目前選擇：
+            <strong id="selectedBet">5</strong> 枚籌碼
+        </p>
+    </div>
+
+    <h3>莊家 Dealer</h3>
+    <div class="hand" id="dealerCards"></div>
+    <div class="score" id="dealerScore">點數：?</div>
+
+    <div class="status" id="status">
+        歡迎來到21點！請先選擇下注金額。
+    </div>
+
+    <hr style="border-color:#ffffff55">
+
+    <h3>玩家 Player</h3>
+    <div class="hand" id="playerCards"></div>
+    <div class="score" id="playerScore">點數：0</div>
+
+    <p id="result"></p>
+
+    <button onclick="startGame()" id="startBtn">
+        下注並開始
+    </button>
+
+    <button onclick="hit()" id="hitBtn" disabled>
+        補牌 Hit
+    </button>
+
+    <button onclick="stand()" id="standBtn" disabled>
+        停牌 Stand
+    </button>
+
+</div>
 </section>
 
-<!-- 規則 -->
 <section id="rules">
-    <h2>📖 21點遊戲規則</h2>
+<h2>📖 21點遊戲規則</h2>
 
-    <div class="rule-grid">
+<div class="rule-grid">
 
-        <div class="rule-card">
-            <h3>🎯 遊戲目標</h3>
-            <p>
-                玩家需要讓手牌總點數盡可能接近21點，
-                但不能超過21點，並且要比莊家高。
-            </p>
-        </div>
+<div class="rule-card">
+<h3>🎯 遊戲目標</h3>
+<p>讓手牌總點數盡可能接近21點，但不能超過21點。</p>
+</div>
 
-        <div class="rule-card">
-            <h3>🃏 牌面點數</h3>
-            <p>
-                A：1點或11點<br>
-                2～10：依牌面計算<br>
-                J、Q、K：各10點
-            </p>
-        </div>
+<div class="rule-card">
+<h3>🃏 牌面點數</h3>
+<p>
+A：1點或11點<br>
+2～10：依牌面計算<br>
+J、Q、K：各10點
+</p>
+</div>
 
-        <div class="rule-card">
-            <h3>➕ 補牌 Hit</h3>
-            <p>
-                玩家可以要求再拿一張牌，
-                讓總點數更接近21點。
-            </p>
-        </div>
+<div class="rule-card">
+<h3>➕ 補牌 Hit</h3>
+<p>玩家可以要求再拿一張牌。</p>
+</div>
 
-        <div class="rule-card">
-            <h3>✋ 停牌 Stand</h3>
-            <p>
-                玩家認為目前點數足夠，
-                可以選擇停止拿牌。
-            </p>
-        </div>
+<div class="rule-card">
+<h3>✋ 停牌 Stand</h3>
+<p>玩家可以選擇停止拿牌。</p>
+</div>
 
-        <div class="rule-card">
-            <h3>💥 爆牌 Bust</h3>
-            <p>
-                當手牌總點數超過21點，
-                就會立即判定輸掉本局。
-            </p>
-        </div>
+<div class="rule-card">
+<h3>💥 爆牌 Bust</h3>
+<p>手牌超過21點就判定輸掉本局。</p>
+</div>
 
-        <div class="rule-card">
-            <h3>🏆 勝負判定</h3>
-            <p>
-                玩家點數比莊家高且不超過21點，
-                玩家獲勝。點數相同則平手。
-            </p>
-        </div>
+<div class="rule-card">
+<h3>🏆 勝負判定</h3>
+<p>玩家點數高於莊家且不超過21點即獲勝。</p>
+</div>
 
-    </div>
+</div>
 
-    <div class="info">
-        <h3>遊戲流程</h3>
-        1. 玩家和莊家各取得兩張牌。<br>
-        2. 玩家選擇補牌或停牌。<br>
-        3. 玩家停牌後，莊家繼續補牌直到至少17點。<br>
-        4. 比較雙方點數，判定勝負。
-        <br><br>
-        本程式採用莊家軟17點也停牌的簡化規則。
-    </div>
+<div class="info">
+<h3>💰 籌碼規則</h3>
+1. 玩家初始擁有100枚虛擬籌碼。<br>
+2. 每局可以選擇5、10、15、20枚下注。<br>
+3. 玩家獲勝：返還兩倍下注金額。<br>
+4. 玩家平手：退回原本下注金額。<br>
+5. 玩家失敗：扣除本局下注金額。<br>
+6. 玩家資產會自動保存在瀏覽器。
+</div>
 </section>
 
-<!-- 歷史 -->
 <section id="history">
-    <h2>📜 21點的背景與歷史</h2>
+<h2>📜 21點的背景與歷史</h2>
 
-    <div class="history">
-        <h3>一、遊戲起源</h3>
-        <p>
-            21點（Blackjack）是一種非常受歡迎的撲克牌遊戲，
-            其歷史通常追溯至18世紀的法國，
-            當時有一種名為「Vingt-et-Un」的紙牌遊戲，
-            意思就是21。
-        </p>
+<div class="history">
+<h3>一、遊戲起源</h3>
+<p>
+21點的歷史通常追溯至18世紀的法國，
+當時有一種名為 Vingt-et-Un 的紙牌遊戲，
+意思就是21。
+</p>
 
-        <h3>二、傳入美國</h3>
-        <p>
-            隨著歐洲移民與文化交流，
-            21點逐漸傳入美國，
-            並在賭場文化中發展。
-            遊戲規則也逐漸演變成現代的玩法。
-        </p>
+<h3>二、傳入美國</h3>
+<p>
+隨著歐洲移民與文化交流，
+21點逐漸傳入美國，並在賭場文化中發展。
+</p>
 
-        <h3>三、Blackjack 名稱由來</h3>
-        <p>
-            Blackjack 這個名稱與早期美國賭場的
-            特定獎勵規則有關。
-            當時曾以黑桃A搭配黑色J作為特殊組合，
-            這個名稱後來被保留下來。
-        </p>
+<h3>三、Blackjack 名稱由來</h3>
+<p>
+Blackjack這個名稱與早期美國賭場的特殊獎勵規則有關，
+後來逐漸成為遊戲名稱。
+</p>
 
-        <h3>四、現代21點</h3>
-        <p>
-            現代21點已經成為世界各地賭場常見的紙牌遊戲，
-            也發展出線上遊戲及電腦模擬版本。
-            除了運氣之外，玩家也需要判斷點數、
-            風險及補牌策略。
-        </p>
-    </div>
+<h3>四、現代21點</h3>
+<p>
+現代21點已成為世界各地常見的紙牌遊戲，
+也發展出線上遊戲及電腦模擬版本。
+</p>
+</div>
 </section>
 
 <footer>
-    <p>BLACKJACK 21點互動教學網站</p>
-    <p>僅供學習與娛樂，不涉及真實金錢交易。</p>
+<p>BLACKJACK 21點互動教學網站</p>
+<p>僅供學習與娛樂，不涉及真實金錢交易。</p>
 </footer>
 
 <script>
 
-// 建立一副撲克牌
-const suits = ["♠", "♥", "♦", "♣"];
+// 遊戲基本資料
+const suits = ["♠","♥","♦","♣"];
 const values = [
-    "A", "2", "3", "4", "5", "6", "7",
-    "8", "9", "10", "J", "Q", "K"
+"A","2","3","4","5","6","7",
+"8","9","10","J","Q","K"
 ];
 
 let deck = [];
 let player = [];
 let dealer = [];
+
 let gameOver = true;
 let revealDealer = false;
+
+let balance = 100;
+let selectedBet = 5;
+let currentBet = 0;
+let wins = 0;
+let losses = 0;
+
+// 儲存玩家資料
+function saveData() {
+    localStorage.setItem("blackjackGameData",
+        JSON.stringify({
+            balance,
+            wins,
+            losses
+        })
+    );
+}
+
+// 讀取玩家資料
+function loadSavedData() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("blackjackGameData") || "{}"
+        );
+
+        if (Number.isFinite(saved.balance) && saved.balance >= 0)
+            balance = saved.balance;
+
+        if (Number.isFinite(saved.wins) && saved.wins >= 0)
+            wins = saved.wins;
+
+        if (Number.isFinite(saved.losses) && saved.losses >= 0)
+            losses = saved.losses;
+
+    } catch(e) {
+        console.warn("讀取資料失敗",e);
+    }
+
+    updateBankroll();
+}
+
+// 更新資產
+function updateBankroll() {
+    document.getElementById("balance").textContent = balance;
+    document.getElementById("currentBet").textContent = currentBet;
+    document.getElementById("wins").textContent = wins;
+    document.getElementById("losses").textContent = losses;
+    document.getElementById("selectedBet").textContent = selectedBet;
+}
+
+// 選擇下注
+function selectBet(amount) {
+    if (!gameOver) return;
+
+    selectedBet = amount;
+
+    document.querySelectorAll(".chip").forEach(chip => {
+        chip.classList.toggle(
+            "selected",
+            Number(chip.dataset.value) === amount
+        );
+    });
+
+    updateBankroll();
+
+    document.getElementById("status").textContent =
+        `已選擇下注 ${amount} 枚籌碼。`;
+}
 
 // 建立牌組
 function createDeck() {
@@ -389,7 +503,7 @@ function createDeck() {
 
     for (let suit of suits) {
         for (let value of values) {
-            deck.push({ suit, value });
+            deck.push({suit,value});
         }
     }
 
@@ -397,16 +511,13 @@ function createDeck() {
     for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
 
-        [deck[i], deck[j]] = [deck[j], deck[i]];
+        [deck[i],deck[j]] = [deck[j],deck[i]];
     }
 }
 
 // 抽牌
 function drawCard() {
-    if (deck.length === 0) {
-        createDeck();
-    }
-
+    if (deck.length === 0) createDeck();
     return deck.pop();
 }
 
@@ -421,7 +532,7 @@ function calculateScore(hand) {
             score += 11;
             aces++;
         }
-        else if (["J", "Q", "K"].includes(card.value)) {
+        else if (["J","Q","K"].includes(card.value)) {
             score += 10;
         }
         else {
@@ -429,7 +540,6 @@ function calculateScore(hand) {
         }
     }
 
-    // A 可以從11調整為1
     while (score > 21 && aces > 0) {
         score -= 10;
         aces--;
@@ -439,12 +549,12 @@ function calculateScore(hand) {
 }
 
 // 顯示手牌
-function renderCards(hand, elementId, hideFirst = false) {
-
+function renderCards(hand,elementId,hideFirst=false) {
     const container = document.getElementById(elementId);
+
     container.innerHTML = "";
 
-    hand.forEach((card, index) => {
+    hand.forEach((card,index) => {
 
         const div = document.createElement("div");
 
@@ -452,7 +562,7 @@ function renderCards(hand, elementId, hideFirst = false) {
             div.className = "card back";
         }
         else {
-            const red = ["♥", "♦"].includes(card.suit);
+            const red = ["♥","♦"].includes(card.suit);
 
             div.className = "card" + (red ? " red" : "");
 
@@ -469,71 +579,88 @@ function renderCards(hand, elementId, hideFirst = false) {
     });
 }
 
-// 更新畫面
+// 更新遊戲畫面
 function updateUI() {
+    renderCards(player,"playerCards");
 
-    renderCards(player, "playerCards");
-    renderCards(dealer, "dealerCards", !revealDealer && dealer.length > 0);
+    renderCards(
+        dealer,
+        "dealerCards",
+        !revealDealer && dealer.length > 0
+    );
 
-    document.getElementById("playerScore").innerText =
+    document.getElementById("playerScore").textContent =
         "點數：" + calculateScore(player);
 
-    document.getElementById("dealerScore").innerText =
+    document.getElementById("dealerScore").textContent =
         revealDealer
         ? "點數：" + calculateScore(dealer)
         : "點數：?";
 
+    updateBankroll();
 }
 
 // 開始遊戲
 function startGame() {
+
+    if (!gameOver) return;
+
+    if (balance < selectedBet) {
+        document.getElementById("status").textContent =
+            "籌碼不足！請選擇較低的下注金額。";
+        return;
+    }
+
+    currentBet = selectedBet;
+    balance -= currentBet;
+
+    gameOver = false;
+    revealDealer = false;
 
     createDeck();
 
     player = [];
     dealer = [];
 
-    gameOver = false;
-    revealDealer = false;
-
     player.push(drawCard());
     dealer.push(drawCard());
 
     player.push(drawCard());
     dealer.push(drawCard());
 
-    document.getElementById("status").innerText =
-        "遊戲開始！請選擇補牌或停牌。";
+    document.getElementById("status").textContent =
+        `已下注 ${currentBet} 枚籌碼，遊戲開始！`;
 
-    document.getElementById("result").innerText = "";
+    document.getElementById("result").textContent = "";
 
     document.getElementById("hitBtn").disabled = false;
     document.getElementById("standBtn").disabled = false;
-    document.getElementById("startBtn").innerText = "重新開始";
+    document.getElementById("startBtn").disabled = true;
 
     updateUI();
 
-    // 自然21點判斷
+    // 自然21點
     const playerBlackjack = calculateScore(player) === 21;
     const dealerBlackjack = calculateScore(dealer) === 21;
 
     if (playerBlackjack || dealerBlackjack) {
 
         if (playerBlackjack && dealerBlackjack) {
-            endGame("雙方都是21點，平手！");
+            endGame("雙方都是21點，平手！","push");
         }
         else if (playerBlackjack) {
-            endGame("Blackjack！玩家獲勝！");
+            endGame("Blackjack！玩家獲勝！","win");
         }
         else {
-            endGame("莊家Blackjack！莊家獲勝！");
+            endGame("莊家Blackjack！莊家獲勝！","lose");
         }
     }
+
+    saveData();
 }
 
 // 補牌
 function hit() {
-
     if (gameOver) return;
 
     player.push(drawCard());
@@ -543,20 +670,19 @@ function hit() {
     const score = calculateScore(player);
 
     if (score > 21) {
-        endGame("玩家爆牌！莊家獲勝！");
+        endGame("玩家爆牌！莊家獲勝！","lose");
     }
     else if (score === 21) {
-        document.getElementById("status").innerText =
+        document.getElementById("status").textContent =
             "玩家已達21點，可以停牌！";
     }
 }
 
 // 停牌
 function stand() {
-
     if (gameOver) return;
 
-    // 莊家至少補到17點
+    // 莊家至少17點
     while (calculateScore(dealer) < 17) {
         dealer.push(drawCard());
     }
@@ -565,36 +691,72 @@ function stand() {
     const dealerScore = calculateScore(dealer);
 
     if (dealerScore > 21) {
-        endGame("莊家爆牌！玩家獲勝！");
+        endGame("莊家爆牌！玩家獲勝！","win");
     }
     else if (playerScore > dealerScore) {
-        endGame("恭喜！玩家獲勝！");
+        endGame("恭喜！玩家獲勝！","win");
     }
     else if (playerScore < dealerScore) {
-        endGame("莊家獲勝！");
+        endGame("莊家獲勝！","lose");
     }
     else {
-        endGame("雙方點數相同，平手！");
+        endGame("雙方點數相同，平手！","push");
     }
 }
 
-// 結束遊戲
-function endGame(message) {
+// 結算遊戲
+function endGame(message,outcome) {
 
     gameOver = true;
     revealDealer = true;
 
-    document.getElementById("status").innerText = message;
+    if (outcome === "win") {
 
-    document.getElementById("result").innerText =
+        // 獲勝：返還兩倍下注
+        balance += currentBet * 2;
+        wins++;
+
+        message +=
+            ` 已返還 ${currentBet * 2} 枚籌碼。`;
+
+    }
+    else if (outcome === "push") {
+
+        // 平手：退回下注
+        balance += currentBet;
+
+        message +=
+            ` 已退回 ${currentBet} 枚籌碼。`;
+
+    }
+    else {
+
+        // 失敗：不退還下注
+        losses++;
+
+        message +=
+            ` 本局失去 ${currentBet} 枚籌碼。`;
+    }
+
+    document.getElementById("status").textContent = message;
+
+    document.getElementById("result").textContent =
         "玩家：" + calculateScore(player) +
         " 點 ｜ 莊家：" + calculateScore(dealer) + " 點";
 
     document.getElementById("hitBtn").disabled = true;
     document.getElementById("standBtn").disabled = true;
+    document.getElementById("startBtn").disabled = false;
+
+    document.getElementById("startBtn").textContent =
+        "開始下一局";
 
     updateUI();
+    saveData();
 }
+
+// 網頁載入時讀取資產
+loadSavedData();
 
 </script>
 
